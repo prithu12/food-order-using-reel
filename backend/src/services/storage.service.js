@@ -1,4 +1,4 @@
-const ImageKit = require("@imagekit/nodejs");
+const ImageKit = require("imagekit");
 
 const imagekit = new ImageKit({
     publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
@@ -7,14 +7,27 @@ const imagekit = new ImageKit({
 });
 
 async function uploadFile(buffer, fileName) {
-    if (!buffer) throw new Error("No file buffer");
-    const base64 = Buffer.isBuffer(buffer) ? buffer.toString('base64') : buffer;
-    return await imagekit.files.upload({
-        file: base64,
-        fileName,
-        useUniqueFileName: true,
-        folder: "/foods"
-    });
+    try {
+        if (!buffer) {
+            throw new Error("No file buffer provided");
+        }
+        
+        const base64 = Buffer.isBuffer(buffer) ? buffer.toString('base64') : buffer;
+        
+        const uploadResult = await imagekit.upload({
+            file: base64,
+            fileName: fileName + '.mp4',
+            useUniqueFileName: true,
+            folder: "/food-videos",
+            tags: ['food', 'video', 'reel']
+        });
+        
+        console.log('ImageKit upload successful:', uploadResult.url);
+        return uploadResult;
+    } catch (error) {
+        console.error('ImageKit upload error:', error);
+        throw error;
+    }
 }
 
 module.exports = { uploadFile };

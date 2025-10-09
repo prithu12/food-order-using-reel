@@ -12,7 +12,15 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-    }
+    },
+    likedFoods: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'FoodItem'
+    }],
+    savedFoods: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'FoodItem'
+    }]
 },{
     timestamps: true
 });
