@@ -1,35 +1,36 @@
-const express = require('express')
-const cors = require('cors')
-const cookieParser = require('cookie-parser')
-require('dotenv').config()
+// create server
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const authRoutes = require('./routes/auth.routes');
+const foodRoutes = require('./routes/food.routes');
+const foodPartnerRoutes = require('./routes/food-partner.routes');
+const cors = require('cors');
 
-const app = express()
-
-// Middleware
+const app = express();
+// Allow multiple frontend dev origins (5173 and 5174). In production, set a single trusted origin.
+const allowedOrigins = ["http://localhost:5173", "http://localhost:5174"];
 app.use(cors({
-  origin: 'http://localhost:5173', // Vite default port
-  credentials: true
-}))
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
-app.use(cookieParser())
+    origin: function (origin, callback) {
+        // allow requests with no origin (like mobile apps or curl)
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('CORS policy: Origin not allowed'));
+        }
+    },
+    credentials: true,
+    optionsSuccessStatus: 200
+}));
+app.use(cookieParser());
+app.use(express.json());
 
-// Routes
-const authRoutes = require('./routes/auth.routes')
-const foodRoutes = require('./routes/food.routes')
-
-app.use('/api/auth', authRoutes)
-app.use('/api/food', foodRoutes)
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Reel+Zomato API is running!' })
+app.get("/", (req, res) => {
+    res.send("Hello World");
 })
 
-// Error handling
-app.use((err, req, res, next) => {
-  console.error(err.stack)
-  res.status(500).json({ message: 'Something went wrong!' })
-})
+app.use('/api/auth', authRoutes);
+app.use('/api/food', foodRoutes);
+app.use('/api/food-partner', foodPartnerRoutes);
 
-module.exports = app
+module.exports = app;

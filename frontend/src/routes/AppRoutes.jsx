@@ -1,75 +1,32 @@
 import React from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider } from '../context/AuthContext'
-import ProtectedRoute from '../components/ProtectedRoute'
-import Header from '../components/Header'
-import Home from '../pages/Home'
-import UserLogin from '../pages/UserLogin'
-import UserRegister from '../pages/UserRegister'
-import FoodPartnerLogin from '../pages/FoodPartnerLogin'
-import FoodPartnerRegister from '../pages/FoodPartnerRegister'
-import FoodPartnerDashboard from '../pages/FoodPartnerDashboard'
-import SavedFoods from '../pages/SavedFoods'
-import FoodPartnerProfile from '../pages/FoodPartnerProfile'
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import UserRegister from '../pages/auth/UserRegister';
+import ChooseRegister from '../pages/auth/ChooseRegister';
+import UserLogin from '../pages/auth/UserLogin';
+import FoodPartnerRegister from '../pages/auth/FoodPartnerRegister';
+import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin';
+import Home from '../pages/general/Home';
+import Saved from '../pages/general/Saved';
+import BottomNav from '../components/BottomNav';
+import CreateFood from '../pages/food-partner/CreateFood';
+import Profile from '../pages/food-partner/Profile';
 
 const AppRoutes = () => {
-  return (
-    <AuthProvider>
-      <Router>
-        <div className="app-container">
-          <Header />
-          <main className="main-content">
+    return (
+        <Router>
             <Routes>
-              {/* Public Routes */}
-              <Route path="/user/login" element={<UserLogin />} />
-              <Route path="/user/register" element={<UserRegister />} />
-              <Route path="/food-partner/login" element={<FoodPartnerLogin />} />
-              <Route path="/food-partner/register" element={<FoodPartnerRegister />} />
-              
-              {/* Protected User Routes */}
-              <Route 
-                path="/" 
-                element={
-                  <ProtectedRoute userType="user">
-                    <Home />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/saved" 
-                element={
-                  <ProtectedRoute userType="user">
-                    <SavedFoods />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/food-partner/:id" 
-                element={
-                  <ProtectedRoute userType="user">
-                    <FoodPartnerProfile />
-                  </ProtectedRoute>
-                } 
-              />
-              
-              {/* Protected Food Partner Routes */}
-              <Route 
-                path="/dashboard" 
-                element={
-                  <ProtectedRoute userType="foodPartner">
-                    <FoodPartnerDashboard />
-                  </ProtectedRoute>
-                } 
-              />
-              
-              {/* Redirect unknown routes */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="/register" element={<ChooseRegister />} />
+                <Route path="/user/register" element={<UserRegister />} />
+                <Route path="/user/login" element={<UserLogin />} />
+                <Route path="/food-partner/register" element={<FoodPartnerRegister />} />
+                <Route path="/food-partner/login" element={<FoodPartnerLogin />} />
+                <Route path="/" element={<><Home /><BottomNav /></>} />
+                <Route path="/saved" element={<><Saved /><BottomNav /></>} />
+                <Route path="/create-food" element={<CreateFood />} />
+                <Route path="/food-partner/:id" element={<Profile />} />
             </Routes>
-          </main>
-        </div>
-      </Router>
-    </AuthProvider>
-  )
+        </Router>
+    )
 }
 
 export default AppRoutes
